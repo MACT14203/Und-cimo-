@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Brinca Crew — juego de brincar obstáculos</title>
+<meta name="description" content="Brinca Crew: juego arcade de correr y brincar obstáculos con Lemuel, Diego, William y Pablo. Cuatro escenarios, cuatro poderes y tabla de récords.">
+<meta name="theme-color" content="#0b0912">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Brinca Crew">
+<link rel="icon" href="favicon.png" sizes="32x32">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="shell">
+  <div class="stage" id="stage">
+    <canvas id="game" width="640" height="360" aria-label="Juego de correr y brincar obstáculos"></canvas>
+    <div class="crt"></div>
+
+    <!-- botones flotantes -->
+    <button class="mini-btn fs" id="fsBtn" type="button" title="Pantalla completa">&#9974;</button>
+    <button class="mini-btn snd" id="soundHud" type="button" title="Sonido (M)">&#9834;</button>
+    <button class="mini-btn pause" id="pauseHud" type="button" title="Pausa (P)">II</button>
+
+    <!-- HUD -->
+    <div class="hud" id="hud" hidden>
+      <div class="hud-row">
+        <div class="hud-chip">
+          PUNTOS <span id="hudScore">0</span><br>
+          NIVEL <span id="hudLevel">1</span> &middot; R&Eacute;C <span id="hudBest">0</span>
+        </div>
+        <div class="power-wrap">
+          <div class="power-bar" id="powerBar"><div class="power-fill" id="powerFill"></div></div>
+          <div class="power-label" id="powerLabel">CARGANDO</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- controles táctiles -->
+    <div class="touch" id="touchPad" aria-hidden="true">
+      <button id="tDuck" type="button" class="tbtn duck">&#9660;<small>AGACHAR</small></button>
+      <div class="tright">
+        <button id="tPow" type="button" class="tbtn pow">X<small>PODER</small></button>
+        <button id="tJump" type="button" class="tbtn jump">&#9650;<small>BRINCAR</small></button>
+      </div>
+    </div>
+
+    <!-- MENÚ -->
+    <div class="overlay menu" id="startScreen">
+      <div class="menu-inner">
+        <div class="logo">
+          <img class="logo-img" src="assets/logo.png" alt="Brinca Crew">
+        </div>
+
+        <div class="record-strip" id="recordChip">R&Eacute;CORD <b>--</b></div>
+
+        <div class="panel">
+          <p class="label">1 &middot; ESCOGE TU CORREDOR</p>
+          <div class="grid-chars" id="charGrid"></div>
+        </div>
+
+        <div class="panel">
+          <p class="label">2 &middot; ESCOGE EL ESCENARIO</p>
+          <div class="grid-themes" id="themeGrid"></div>
+        </div>
+
+        <div class="menu-actions">
+          <label class="field">
+            <span class="label" style="margin:0">TU NOMBRE</span>
+            <input id="playerName" maxlength="12" value="JUGADOR" autocomplete="off" spellcheck="false">
+          </label>
+          <button class="btn big" id="startBtn">&#9654; JUGAR</button>
+          <button class="btn ghost" id="showBoardBtn">R&Eacute;CORDS</button>
+          <button class="icon-btn" id="soundBtn" title="Sonido (M)">&#9834; SONIDO</button>
+          <button class="icon-btn" id="fsBtn2" title="Pantalla completa">&#9974; PANTALLA</button>
+        </div>
+
+        <div class="press">PRESIONA ESPACIO O TOCA JUGAR</div>
+
+        <div class="keys">
+          <span><kbd>ESPACIO</kbd> / <kbd>&uarr;</kbd> brincar</span>
+          <span><kbd>&darr;</kbd> agacharse</span>
+          <span><kbd>X</kbd> poder</span>
+          <span><kbd>P</kbd> pausa</span>
+          <span><kbd>M</kbd> sonido</span>
+        </div>
+        <small class="hint" id="powerHint">&nbsp;</small>
+      </div>
+    </div>
+
+    <!-- PAUSA -->
+    <div class="overlay" id="pauseScreen" hidden>
+      <div class="card" style="max-width:420px;text-align:center;align-items:center;">
+        <h2>PAUSA</h2>
+        <p class="lead">Presiona <b>P</b> o el bot&oacute;n para seguir.</p>
+        <button class="btn" id="resumeBtn">SEGUIR</button>
+        <button class="link-btn" id="quitBtn">Salir al men&uacute;</button>
+      </div>
+    </div>
+
+    <!-- FIN -->
+    <div class="overlay" id="overScreen" hidden>
+      <div class="card">
+        <h2 id="overTitle">SE ACAB&Oacute;</h2>
+        <div class="score-final">
+          <div>
+            <p class="label" style="margin-bottom:4px">PUNTOS</p>
+            <div class="score-big" id="finalScore">0</div>
+          </div>
+          <div class="score-meta" id="finalMeta"></div>
+          <div class="newrec" id="newRecBadge" hidden>&iexcl;NUEVO R&Eacute;CORD!</div>
+        </div>
+        <div>
+          <p class="label">TABLA DE LUGARES &mdash; TOP 10</p>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>#</th><th>Jugador</th><th>Personaje</th><th>Escenario</th><th>Nivel</th><th>Puntos</th></tr></thead>
+              <tbody id="boardBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="row-start">
+          <button class="btn" id="againBtn">OTRA VEZ</button>
+          <button class="btn ghost" id="menuBtn">CAMBIAR PERSONAJE</button>
+          <button class="link-btn" id="clearBoard">Borrar tabla</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AVISO DE ROTAR -->
+<div class="rotate" id="rotate">
+  <div class="rotate-box">
+    <div class="phone"><div class="phone-screen"></div></div>
+    <h3>GIRA TU EQUIPO</h3>
+    <p>Brinca Crew se juega en horizontal.<br>Pon el tel&eacute;fono o la tableta de lado para empezar.</p>
+  </div>
+</div>
+
+<script src="js/assets.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
